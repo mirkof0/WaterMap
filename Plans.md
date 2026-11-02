@@ -53,3 +53,4 @@
 - Perfect mixing fails in large lakes and in long canals where water moves as a plug.
 - Sea water entering through locks or with the tide is not tracked, so the model doesn't show salt intrusion.
 - Sorption and degradation are left out of question 2.
+
