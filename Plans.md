@@ -1,60 +1,57 @@
-# Model Plans
+# Project Plans
 
-> **The primary question changed on 4 November 2026 (decision D031).**
-> The model no longer estimates where water comes from in volume terms. It maps how strongly water units are connected to each other, per season. Local input (precipitation, evaporation, seepage), losses and origin shares are out of scope.
+> **The plan changed on 5 November 2026 (D036).** The project now has four phases, starting from a seasonal flow dataset. Anything from the earlier plan that the dataset does not use is deprecated.
 
-## Scope
+## Phases
 
-- The model takes the waterways of the Netherlands, grouped into water units, and maps the water-based connectivity between them.
-- It uses only the topology of the waterways, the seasonal flow direction, and the split fractions where a unit sends water down more than one link.
-- The model is limited to the Netherlands. Nodes where water enters from abroad (Rhine at Lobith, Maas at Eijsden, smaller streams) are kept as starting points.
+1. **Dataset: done.** A seasonal flow dataset for the whole Dutch network, `data/processed/flow_map.gpkg`, built by `scripts/build_flow_map.py`.
+2. **Model: next.** I build an absorbing Markov chain model from the dataset.
+3. **Validation: none for now.**
+4. **Visualization.** Maps of both the dataset and the model outputs.
 
-## Questions
+## Phase 1: the dataset
 
-1. **Forward (primary):** if a dissolved substance enters this water body, which other water bodies will it pass through, and with what probability?
-    - Answered as a probability h and a directed distance d = -log h. The distance from A to B is generally different from B to A.
-    - The substance is dissolved and does not degrade or sorb. The model has no time dimension, so it gives no arrival times.
-2. **Backward:** which upstream water bodies and border inflows connect to this water body, and how strongly?
-    - Answered as the column of h for that water body: for every upstream unit, the probability that its water passes through here.
-    - This replaces the former question "where does the water in this water body come from" (shares by volume).
+CRS everywhere: EPSG:28992.
 
-Headline map: the reach of Rhine water from Lobith, in winter and in summer.
+| Layer | Columns | Rows |
+| --- | --- | --- |
+| `links` | LinkID, xfrom, yfrom, xto, yto, season, LineString geometry | 29,431 winter, 30,839 summer |
+| `basins` | BasinID, polygon geometry | 8,508 |
+| `flows` | LinkID, flow_m3s, season | 57 winter, 78 summer |
 
-## Model
+The same script writes `flow_map_station_links.csv`, to check the snapping, and `flow_map.log` to `data/processed/`.
 
-- Water movement between units is an absorbing Markov chain.
-- **Transient states:** basins (land drainage units, which drain into their water unit) and the surface water units (SWUs).
-- **Absorbing states:**
-    - The sea, grouped into outlet regions. Any water reaching the sea is absorbed, with no distinction between open water and the coastal system, since we have no data on how much mixing happens there.
-    - Outlets to outside the Netherlands.
-- There is no loss state. Evaporation and extraction are ignored.
-- In the base model we don't track water coming in from the sea.
+**Seasons (D019):** winter October-March, summer April-September, by the date of each measurement.
 
-## Assumptions
+**Link direction by tag (D020):**
+- `AfvAanv01` (supply only): summer only, with from and to swapped.
+- `AfvAanv11` (drainage and supply): winter as drawn, summer with from and to swapped.
+- All other tags, including `AfvAanv10`: both seasons as drawn.
 
-- Instant perfect mixing within each unit. This is what makes the Markov property hold: where water goes next doesn't depend on where it came from.
-- Steady state within each season: winter October-March, summer April-September.
-- Connectivity is weighted only by split fractions, not by flow volume.
+**Flows:**
+1. Clean each series up to 2025-01-01 00:00. Quality code 99, absolute values of 999999 or more and empty values are missing. Daily means (`GEM24H`) are shifted back one day; raw series (`NVT`) are averaged to daily means.
+2. Make one series per station group: `whole` rows by priority, else the signed sum of `net` rows, else the signed sum of `part` rows on days where all parts have a value (D015).
+3. Take the seasonal mean of all daily values in 1989-2024.
+4. Attach each group to the nearest link within 500 m. Flows are reported as positive; a negative mean is flipped and noted in the log.
 
-## Outputs
+Cases the specification left open are in D037.
 
-- F_ij: share of what leaves unit i that goes to unit j (the split fraction). Measured at the Rhine bifurcations, equal (1/k) elsewhere.
-- T = F between transient states. Each row of T plus its absorbing shares sums to 1.
-- N = (I - T)^-1: expected number of visits. Never inverted: factorise I - T once with a sparse LU and solve for the vectors needed.
-- h_ij = N_ij / N_jj: probability that water from i passes through j. N_jj = 1 for every unit not on a cycle.
-- d_ij = -log h_ij: directed distance. 0 for a unit to itself, infinite if j can't be reached from i. Satisfies the triangle inequality.
-- Exit probabilities: for each sea region and for abroad, the probability that water from i leaves through it.
+**What the dataset is and isn't (D038):**
+- Links are connections, not waterways. They are straight lines between node centres, so a station can snap to a link that looks unrelated, for example Lobith on `VL597_to_LSM46`.
+- Only links with a station have a flow: 135 of the 60,270 link-season rows.
+- 25 of the 87 station groups with data have under 180 days, mostly about 23 days from summer 2021. `flow_map_station_links.csv` has the day counts.
+- Two groups are further than 500 m from any link, so they have no flow.
 
-## Open decisions
+## Phase 2: the model
 
-- Which years set the measured split fractions (D030).
-- Whether to merge the lake meshes of the IJsselmeer, Markermeer and Randmeren (D022).
+An absorbing Markov chain built from the dataset. Assumptions carried over as a starting point: water moves between units as an absorbing Markov chain (D001), with perfect mixing and a steady state within each season (D002). Water reaching the sea is absorbed (D003), and sea water coming in isn't tracked (D004).
 
-## Known limitations
+Points to settle when building it:
+- The `links` layer has no node IDs or tags, so nodes have to be identified from the link coordinates.
+- Nothing in the dataset marks which nodes are the sea or abroad.
+- About 110 nodes have no outgoing link, and the network has 67 separate pieces. Every unit needs a path to an absorbing state, or I - T is singular.
 
-- Without volumes, a large river and a small ditch weigh the same in the backward view.
-- Evaporation and extraction are ignored, so summer connectivity may be overstated where water is lost along the way.
-- Perfect mixing fails in large lakes and in long canals where water moves as a plug.
-- The regional links carry no seasonal flag, so they keep one direction all year.
-- Sea water entering through locks or with the tide is not tracked, so the model doesn't show salt intrusion.
-- Sorption and degradation are left out of the forward readout.
+## Open items
+
+- Confirm how the dataset handles the cases the specification left open (D037).
+- Ask the data provider about the licence of the KRW-Verkenner files.

@@ -1,8 +1,8 @@
-# Water Connectivity Map of the Netherlands
+# Water Map of the Netherlands
 
-A personal portfolio project. It models the Dutch surface water network as an absorbing Markov chain and maps, per season, how strongly water units are connected: where water from a unit travels, and which upstream units connect to it. The goal is a clear, honest, well-documented result that an outsider understands in ten seconds, not a production hydrological model.
+A personal portfolio project. It builds a seasonal flow dataset for the Dutch surface water network, models water movement on that network as an absorbing Markov chain, and maps both. The goal is a clear, honest, well-documented result that an outsider understands in ten seconds, not a production hydrological model.
 
-> **The primary question changed on 4 November 2026 (D031).** The model maps connectivity only. Local input (precipitation, evaporation, seepage), losses and origin shares by volume are out of scope. Don't reintroduce them unless I ask.
+> **The plan changed on 5 November 2026 (D036).** Anything from the earlier plan that the dataset does not use is deprecated. Don't reintroduce it unless I ask.
 
 ## How to work on this project
 
@@ -12,79 +12,65 @@ A personal portfolio project. It models the Dutch surface water network as an ab
 - **I write most of the code myself.** Explain what to do and why. Write code when I ask for it, keep it short, and put reusable logic in `scripts/` (later `src/`), not in notebooks.
 - **Never edit `data/raw/`.** Everything else must be rebuildable from it by code.
 
+## The plan (details in Plans.md)
+
+1. **Dataset: done.** `data/processed/flow_map.gpkg`, built by `scripts/build_flow_map.py`.
+2. **Model: next.** I build an absorbing Markov chain model from the dataset.
+3. **Validation: none for now.**
+4. **Visualization.** Maps of both the dataset and the model outputs.
+
 ## Repo layout
 
 | Path | Contents |
 | --- | --- |
-| `Plans.md` | The model on one page: scope, questions, assumptions, outputs |
-| `decisions.csv` | Every modelling and data decision, with status |
-| `docs/build_guide.md` | Step-by-step plan, phases 1 to 7 (written before D031: ignore its local-input parts) |
+| `Plans.md` | The phases and the dataset on one page |
+| `decisions.csv` | Modelling and data decisions still in force, with status |
 | `data/raw/` | Downloads as received, never edited |
-| `data/interim/` | Cleaned and aggregated intermediate files |
-| `data/processed/` | Model inputs and outputs |
-| `config/rws_stations.csv` | Hand-reviewed Rijkswaterstaat station registry |
-| `scripts/make_rws_registry.py` | Drafts and checks that registry |
-| `notebooks/` | Data management notebook; paths built from `ROOT = Path("..").resolve()` |
+| `data/processed/` | `flow_map.gpkg`, `flow_map_station_links.csv`, `flow_map.log` |
+| `config/rws_stations.csv` | Rijkswaterstaat station registry: machine-drafted, not hand-reviewed |
+| `scripts/build_flow_map.py` | Builds everything in `data/processed/` |
 
-Environment: Windows, conda env `geo_env2` (pandas, geopandas, xarray, ddlpy, pyproj). CRS everywhere: EPSG:28992 (RD New).
+Environment: Windows, conda env `geo_env2` for everything. CRS everywhere: EPSG:28992 (RD New).
 
-## The model (details in Plans.md)
+## The dataset
 
-- **Transient states:** basins (land drainage units, each draining into its water unit) and surface water units (SWUs).
-- **Absorbing states:** the sea, grouped into outlet regions, and abroad. No loss state.
-- **Assumptions:** perfect instant mixing within a unit; steady state within a season (winter Oct-Mar, summer Apr-Sep); connectivity weighted by split fractions only, not by volume.
-- **Transition matrix:** T = F, the split fractions: measured at the Rhine bifurcations, equal (1/k) elsewhere.
-- **Forward readout (primary):** h_ij = N_ij / N_jj, the probability that water from i passes through j, and d_ij = -log h_ij. N_jj = 1 for units not on a cycle.
-- **Backward readout:** column j of h, for every upstream unit the probability its water passes through j.
-- **Exit probabilities:** per sea region and abroad, solve (I - T) b_k = R_k.
-- **Headline map:** h from Lobith in winter and in summer (the reach of Rhine water).
-- **Numerics:** never invert. Factorise I - T once with a sparse LU and solve for the vectors needed.
+Three layers in `flow_map.gpkg`:
 
-## Data
+- `links`: LinkID, xfrom, yfrom, xto, yto, season, LineString geometry. One row per link per season in which it carries water.
+- `basins`: BasinID (NodeID from the basin file), polygon geometry.
+- `flows`: LinkID, flow_m3s, season. Multi-year seasonal mean, 1989-2024, positive in the link's direction.
+
+Links are connections, not waterways, and only links with a station have a flow: 135 of 60,270 link-season rows (D038).
+
+## Input data
 
 ### Network: KRW-Verkenner national schematisation LKM24 (`data/raw/`)
 
-- `KrwLdS_Basins_011` (8,508 polygons) and `Basin_LKM24_GIS` (points): basins, i.e. LHM local surface waters. Numeric IDs (`LSWNR`), district `DWNR`, type P (level-controlled), V (free-draining), O. The polygon file has no .prj: assign EPSG:28992. `Restim_d` above 3,650 days is an artefact.
-- `KrwLdS_SWUs_012` (18,935 polygons) and `SWU_LKM24_GIS` (points): water units. ID prefixes:
-    - `LSM`: main system stretches (Landelijk Sobek Model)
-    - `KL`: regional water on a WFD water body
-    - `VL`: virtual SWU, a dummy 10 m circle (about 313 m2), no real area
-    - `KRWb`: WFD water body outside any basin
-    - `BLLSM`, `BLTN`, `BLDW`: inflows from abroad (a few BLTN nodes receive water)
-    - `TN`: terminal nodes
-    - Sea = SWUs with WFD type K or O, plus the Wadden and Eems terminal nodes.
-- `Links_LKM24_GIS` (30,839 directed links, no reverse duplicates). Tags:
-    - `Basin_MZ`: basin to its SWU
-    - `MZ_MZ`: regional SWU to SWU
+- `KrwLdS_Basins_011` (8,508 polygons): basins. The file has no .prj: assign EPSG:28992 (D009).
+- `Links_LKM24_GIS` (30,839 directed links, no reverse duplicates). Coordinates are stored as text. Tags:
+    - `Basin_MZ`: basin to its water unit
+    - `MZ_MZ`: regional unit to unit
     - `LSM_LSM`: main system
     - `AfvAanv10` / `01` / `11`: regional to main system; drainage only / supply only / both. Supply flows against the arrow.
 - In winter, 1,557 of 27,329 units with an outflow split their water; all others send everything down one link.
 - About 110 nodes have no outgoing link. The network has 67 separate pieces; the largest holds 27,288 of 27,443 nodes.
-- No flow values in these files (`WATERVOL` etc. are placeholders of 1). The matching KRW-Verkenner hydrology files would give split fractions everywhere; they and the licence are open questions to the person who provided the data.
 
-### Rijkswaterstaat discharge (`data/raw/rws/`): used for split fractions and checks
+### Rijkswaterstaat discharge (`data/raw/rws/series/`)
 
-- Catalogue saved as `rws_locations.csv` (from `ddlpy.locations()`). Discharge = `Grootheid.Code` Q, `ProcesType` meting (never `verwachting`, which is a forecast), m3/s.
-- All 198 discharge stations are kept (D014, D015): one series per station, daily mean (`GEM24H`) first, raw (`NVT`) second.
-- Stations at one structure can overlap (pumps, gates, net balance). Where a series is used, each link takes exactly one value from its group: net balance or sum of complete parts, never both.
-- Key stations (D029): Rhine `lobith.bovenrijn.tolkamer` (check on the first split), Maas `eijsden.grens`, Waal `millingenaanderijn.pannerdensekop`, Pannerdensch Kanaal `pannerden.pannerdenschkanaal`, IJssel `westervoort.ijsselkop`, Nederrijn `driel.boven`.
-- All key stations have complete daily means for 1989-2011 and data through 2024 (D016). Coverage per year: `data/interim/rws_coverage_by_year.csv`.
+- `<code>__<method>.parquet`: measured discharge in m3/s. Value column `Meetwaarde.Waarde_Numeriek`, quality column `WaarnemingMetadata.Kwaliteitswaardecode`, time index in UTC+01:00.
+- 148 of the 198 registry stations have a series. One series per station: daily mean (`GEM24H`) first, raw (`NVT`) second (D014).
+- Stations at one structure can overlap (pumps, gates, net balance). Each station group gives one series (D015).
+- 80 stations have data only from about one month in 2021.
 
 ### Not used
 
-`data/raw/bp2018_LHM_REF2017/` (LHM results) was downloaded for local input, which D031 removed. Keep it in raw and in the manifest, but don't build on it.
+Kept in `data/raw/` but don't build on them: `Basins.zip`, `KrwLdS_SWUs_012.zip`, `SWU_LKM24_GIS.zip`, `bp2018_LHM_REF2017` and its zip, `rws/rws_locations.csv`. The `used_in_model` column in `MANIFEST.csv` predates this plan.
 
 ## Current status
 
-Phase 1 (data retrieval) is nearly done. Remaining:
+Phase 1 is done. Phase 2 is next, and I write that model myself.
 
-- [x] Completeness check of the key stations, 1989-2011
-- [ ] Save the reviewed registry as `config/rws_stations.csv`; the check must show 0 errors
-- [ ] Download every series with data between 1989 and 2024 into `data/raw/rws/`, one file per code
-- [ ] Write `data/raw/MANIFEST.csv`
-- [ ] Ask the data provider about the hydrology files and the licence
-
-Open decisions: D030 (years for the Rhine split fractions). Proposed, still to confirm: D019-D024 (seasons, link direction, sea nodes, lakes, dummy geometries, Restim_d), D027 (split rule), D032 (validation of equal splits).
+Proposed, still to confirm: D037 (cases the flow specification left open). The licence of the KRW-Verkenner files is still an open question to the data provider.
 
 ## Useful Dutch terms
 
