@@ -38,6 +38,7 @@ VALUE = "Meetwaarde.Waarde_Numeriek"
 QUALITY = "WaarnemingMetadata.Kwaliteitswaardecode"
 FIRST_DAY, LAST_DAY = pd.Timestamp("1989-01-01"), pd.Timestamp("2024-12-31")
 MAX_SNAP_M = 500
+MAX_VALID_M3S = 10000         # larger absolute values count as errors (D039)
 SEASONS = ("winter", "summer")
 SUMMER_MONTHS = range(4, 10)    # April-September; October-March is winter
 
@@ -82,7 +83,7 @@ def clean_series(path: Path, method: str) -> pd.Series:
     """Daily means in 1989-2024, indexed by date."""
     df = pd.read_parquet(path, columns=[VALUE, QUALITY])
     df = df[df.index <= pd.Timestamp("2025-01-01 00:00", tz=df.index.tz)]
-    bad = df[QUALITY].astype(str).str.strip().eq("99") | df[VALUE].abs().ge(999999)
+    bad = df[QUALITY].astype(str).str.strip().eq("99") | df[VALUE].abs().ge(MAX_VALID_M3S)
     values = df[VALUE].mask(bad).dropna()
     if method == "GEM24H":      # stamped at the end of the day
         values.index = values.index - pd.Timedelta(days=1)

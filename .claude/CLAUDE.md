@@ -15,7 +15,7 @@ A personal portfolio project. It builds a seasonal flow dataset for the Dutch su
 ## The plan (details in Plans.md)
 
 1. **Dataset: done.** `data/processed/flow_map.gpkg`, built by `scripts/build_flow_map.py`.
-2. **Model: next.** I build an absorbing Markov chain model from the dataset.
+2. **Model: next.** I build an absorbing Markov chain model from the dataset. The absorbing states are the sea and inland basins, where water can be used, especially in summer (D041).
 3. **Validation: none for now.**
 4. **Visualization.** Maps of both the dataset and the model outputs.
 
@@ -29,6 +29,7 @@ A personal portfolio project. It builds a seasonal flow dataset for the Dutch su
 | `data/processed/` | `flow_map.gpkg`, `flow_map_station_links.csv`, `flow_map.log` |
 | `config/rws_stations.csv` | Rijkswaterstaat station registry: machine-drafted, not hand-reviewed |
 | `scripts/build_flow_map.py` | Builds everything in `data/processed/` |
+| `notebooks/phase1.ipynb` | Maps of the basins, the raw links and the stations behind the flows |
 
 Environment: Windows, conda env `geo_env2` for everything. CRS everywhere: EPSG:28992 (RD New).
 

@@ -5,7 +5,7 @@
 ## Phases
 
 1. **Dataset: done.** A seasonal flow dataset for the whole Dutch network, `data/processed/flow_map.gpkg`, built by `scripts/build_flow_map.py`.
-2. **Model: next.** I build an absorbing Markov chain model from the dataset.
+2. **Model: next.** I build an absorbing Markov chain model from the dataset. The absorbing states are the sea and inland basins, where water can be used, especially in summer (D041).
 3. **Validation: none for now.**
 4. **Visualization.** Maps of both the dataset and the model outputs.
 
@@ -29,7 +29,7 @@ The same script writes `flow_map_station_links.csv`, to check the snapping, and 
 - All other tags, including `AfvAanv10`: both seasons as drawn.
 
 **Flows:**
-1. Clean each series up to 2025-01-01 00:00. Quality code 99, absolute values of 999999 or more and empty values are missing. Daily means (`GEM24H`) are shifted back one day; raw series (`NVT`) are averaged to daily means.
+1. Clean each series up to 2025-01-01 00:00. Quality code 99, absolute values of 10,000 or more (D039) and empty values are missing. Daily means (`GEM24H`) are shifted back one day; raw series (`NVT`) are averaged to daily means.
 2. Make one series per station group: `whole` rows by priority, else the signed sum of `net` rows, else the signed sum of `part` rows on days where all parts have a value (D015).
 3. Take the seasonal mean of all daily values in 1989-2024.
 4. Attach each group to the nearest link within 500 m. Flows are reported as positive; a negative mean is flipped and noted in the log.
@@ -44,11 +44,12 @@ Cases the specification left open are in D037.
 
 ## Phase 2: the model
 
-An absorbing Markov chain built from the dataset. Assumptions carried over as a starting point: water moves between units as an absorbing Markov chain (D001), with perfect mixing and a steady state within each season (D002). Water reaching the sea is absorbed (D003), and sea water coming in isn't tracked (D004).
+An absorbing Markov chain built from the dataset. Assumptions carried over as a starting point: water moves between units as an absorbing Markov chain (D001), with perfect mixing and a steady state within each season (D002). There are two kinds of absorbing state (D041): the sea, which absorbs all water reaching it (D003), and inland basins, where water can be used, especially in summer. Sea water coming in isn't tracked (D004).
 
 Points to settle when building it:
 - The `links` layer has no node IDs or tags, so nodes have to be identified from the link coordinates.
 - Nothing in the dataset marks which nodes are the sea or abroad.
+- Which inland basins absorb water isn't decided, nor whether the set differs by season, and nothing in the dataset marks them. An absorbing state keeps all the water that reaches it, so a basin that uses only part of its water needs another approach, such as a separate use state.
 - About 110 nodes have no outgoing link, and the network has 67 separate pieces. Every unit needs a path to an absorbing state, or I - T is singular.
 
 ## Open items
