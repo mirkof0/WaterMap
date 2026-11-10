@@ -2,8 +2,6 @@
 
 A personal portfolio project. It builds a seasonal flow dataset for the Dutch surface water network, models water movement on that network as an absorbing Markov chain, and maps both. The goal is a clear, honest, well-documented result that an outsider understands in ten seconds, not a production hydrological model.
 
-> **The plan changed on 5 November 2026 (D036).** Anything from the earlier plan that the dataset does not use is deprecated. Don't reintroduce it unless I ask.
-
 ## How to work on this project
 
 - **Be pragmatic.** This is a personal project, so a degree of flexibility is fine. Don't be nit-picky with data cleaning. Prefer a simple, reasonable rule plus a row in `decisions.csv` over chasing every edge case. Flag oddities and move on unless they change the results.
@@ -31,7 +29,7 @@ A personal portfolio project. It builds a seasonal flow dataset for the Dutch su
 | `scripts/build_flow_map.py` | Builds everything in `data/processed/` |
 | `notebooks/phase1.ipynb` | Maps of the basins, the raw links and the stations behind the flows |
 
-Environment: Windows, conda env `geo_env2` for everything. CRS everywhere: EPSG:28992 (RD New).
+CRS everywhere: EPSG:28992 (RD New).
 
 ## The dataset
 
@@ -67,11 +65,6 @@ Links are connections, not waterways, and only links with a station have a flow:
 
 Kept in `data/raw/` but don't build on them: `Basins.zip`, `KrwLdS_SWUs_012.zip`, `SWU_LKM24_GIS.zip`, `bp2018_LHM_REF2017` and its zip, `rws/rws_locations.csv`. The `used_in_model` column in `MANIFEST.csv` predates this plan.
 
-## Current status
-
-Phase 1 is done. Phase 2 is next, and I write that model myself.
-
-Proposed, still to confirm: D037 (cases the flow specification left open). The licence of the KRW-Verkenner files is still an open question to the data provider.
 
 ## Useful Dutch terms
 

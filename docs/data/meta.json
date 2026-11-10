@@ -1,0 +1,260 @@
+{
+ "seasons": [
+  "winter",
+  "summer"
+ ],
+ "start": "990682",
+ "n_basins": 8508,
+ "top_exits": 6,
+ "h_min": 0.001,
+ "reached": 0.01,
+ "ramp": [
+  "#1e589c",
+  "#2971c6",
+  "#3c8ced",
+  "#68aafe",
+  "#9dc7fe",
+  "#cfe3fe"
+ ],
+ "basin_fill": [
+  17,
+  30,
+  46,
+  170
+ ],
+ "basin_line": [
+  130,
+  160,
+  190,
+  40
+ ],
+ "virtual": [
+  205,
+  215,
+  230,
+  50
+ ],
+ "network": [
+  70,
+  140,
+  220,
+  80
+ ],
+ "particle_virtual": [
+  238,
+  240,
+  243,
+  235
+ ],
+ "particle_flow": [
+  128,
+  212,
+  255,
+  235
+ ],
+ "period_ms": 12000.0,
+ "trail_ms": 1000.0,
+ "view": {
+  "longitude": 5.3,
+  "latitude": 52.17,
+  "zoom": 6.95,
+  "pitch": 0,
+  "bearing": 0
+ },
+ "files": {
+  "lines_winter": {
+   "virtual": {
+    "offset": 0,
+    "length": 48168,
+    "dtype": "float32"
+   },
+   "network": {
+    "offset": 192672,
+    "length": 117724,
+    "dtype": "float32"
+   }
+  },
+  "trips_winter": {
+   "virtual_starts": {
+    "offset": 0,
+    "length": 8105,
+    "dtype": "uint32"
+   },
+   "virtual_path": {
+    "offset": 32420,
+    "length": 101898,
+    "dtype": "float32"
+   },
+   "virtual_ts": {
+    "offset": 440012,
+    "length": 50949,
+    "dtype": "float32"
+   },
+   "flow_starts": {
+    "offset": 643808,
+    "length": 7882,
+    "dtype": "uint32"
+   },
+   "flow_path": {
+    "offset": 675336,
+    "length": 225664,
+    "dtype": "float32"
+   },
+   "flow_ts": {
+    "offset": 1577992,
+    "length": 112832,
+    "dtype": "float32"
+   }
+  },
+  "h_winter": {
+   "offsets": {
+    "offset": 0,
+    "length": 8509,
+    "dtype": "uint32"
+   },
+   "idx": {
+    "offset": 34036,
+    "length": 3552026,
+    "dtype": "uint16"
+   },
+   "q": {
+    "offset": 7138088,
+    "length": 3552026,
+    "dtype": "uint8"
+   },
+   "sea": {
+    "offset": 10690116,
+    "length": 8508,
+    "dtype": "float32"
+   },
+   "reach": {
+    "offset": 10724148,
+    "length": 8508,
+    "dtype": "uint16"
+   },
+   "absorbing": {
+    "offset": 10741164,
+    "length": 8508,
+    "dtype": "uint8"
+   },
+   "n_exits": {
+    "offset": 10749672,
+    "length": 8508,
+    "dtype": "uint16"
+   },
+   "top_poly": {
+    "offset": 10766688,
+    "length": 51048,
+    "dtype": "uint16"
+   },
+   "top_val": {
+    "offset": 10868784,
+    "length": 51048,
+    "dtype": "float32"
+   }
+  },
+  "lines_summer": {
+   "virtual": {
+    "offset": 0,
+    "length": 53000,
+    "dtype": "float32"
+   },
+   "network": {
+    "offset": 212000,
+    "length": 123356,
+    "dtype": "float32"
+   }
+  },
+  "trips_summer": {
+   "virtual_starts": {
+    "offset": 0,
+    "length": 7925,
+    "dtype": "uint32"
+   },
+   "virtual_path": {
+    "offset": 31700,
+    "length": 91526,
+    "dtype": "float32"
+   },
+   "virtual_ts": {
+    "offset": 397804,
+    "length": 45763,
+    "dtype": "float32"
+   },
+   "flow_starts": {
+    "offset": 580856,
+    "length": 7624,
+    "dtype": "uint32"
+   },
+   "flow_path": {
+    "offset": 611352,
+    "length": 163726,
+    "dtype": "float32"
+   },
+   "flow_ts": {
+    "offset": 1266256,
+    "length": 81863,
+    "dtype": "float32"
+   }
+  },
+  "h_summer": {
+   "offsets": {
+    "offset": 0,
+    "length": 8509,
+    "dtype": "uint32"
+   },
+   "idx": {
+    "offset": 34036,
+    "length": 2433466,
+    "dtype": "uint16"
+   },
+   "q": {
+    "offset": 4900968,
+    "length": 2433466,
+    "dtype": "uint8"
+   },
+   "sea": {
+    "offset": 7334436,
+    "length": 8508,
+    "dtype": "float32"
+   },
+   "reach": {
+    "offset": 7368468,
+    "length": 8508,
+    "dtype": "uint16"
+   },
+   "absorbing": {
+    "offset": 7385484,
+    "length": 8508,
+    "dtype": "uint8"
+   },
+   "n_exits": {
+    "offset": 7393992,
+    "length": 8508,
+    "dtype": "uint16"
+   },
+   "top_poly": {
+    "offset": 7411008,
+    "length": 51048,
+    "dtype": "uint16"
+   },
+   "top_val": {
+    "offset": 7513104,
+    "length": 51048,
+    "dtype": "float32"
+   }
+  }
+ },
+ "stats": {
+  "winter": {
+   "virtual_links": 12042,
+   "inland_absorbing": 20,
+   "kept_entries": 3552026
+  },
+  "summer": {
+   "virtual_links": 13250,
+   "inland_absorbing": 457,
+   "kept_entries": 2433466
+  }
+ }
+}

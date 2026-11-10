@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water Map · Interactive</title>
+<meta name="description" content="Pick a Dutch drainage basin and see where its water goes: hitting probabilities of an absorbing Markov chain, per season.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232672cc'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="dash">
+<header class="dash-top">
+  <a class="dash-title" href="index.html" title="Back to the project page"><span class="brand-mark"></span>Where does the water go?</a>
+  <div class="group">
+    <span class="label">Season</span>
+    <div class="seg" role="group" aria-label="Season">
+      <button class="ctl" data-season="winter" aria-pressed="true">Winter</button>
+      <button class="ctl" data-season="summer" aria-pressed="false">Summer</button>
+    </div>
+  </div>
+  <div class="group">
+    <label class="label" for="search">Start</label>
+    <input id="search" class="search" list="basin-ids" placeholder="Basin ID, then Enter" autocomplete="off">
+    <datalist id="basin-ids"></datalist>
+  </div>
+  <div class="group">
+    <span class="label">Layers</span>
+    <button class="ctl pill" data-layer="basins" aria-pressed="true" style="--dot: var(--basin)">Basins</button>
+    <div class="chip-group">
+      <button class="ctl pill" data-layer="virtual" aria-pressed="true" style="--dot: var(--virtual)">Links between basins</button>
+      <label class="switch" style="--on: var(--pale-grey)"><input type="checkbox" role="switch" data-anim="virtual"><span>Animate</span></label>
+    </div>
+    <div class="chip-group">
+      <button class="ctl pill" data-layer="network" aria-pressed="false" style="--dot: var(--blue)">Measured water flows</button>
+      <label class="switch" style="--on: var(--cyan)"><input type="checkbox" role="switch" data-anim="flow"><span>Animate</span></label>
+    </div>
+    <button class="ctl play" id="play" aria-label="Pause the animation" title="Pause or play the animation">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path id="play-icon" d="M4 2h3v12H4zM9 2h3v12H9z"/></svg>
+    </button>
+  </div>
+</header>
+<main class="app">
+  <div id="map"><div class="loading" id="loading">Loading the network…</div></div>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</main>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/deck.gl@9.1.0/dist.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
