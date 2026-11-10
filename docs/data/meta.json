@@ -132,23 +132,28 @@
     "length": 8508,
     "dtype": "uint16"
    },
-   "absorbing": {
+   "sources": {
     "offset": 10741164,
+    "length": 8508,
+    "dtype": "uint16"
+   },
+   "absorbing": {
+    "offset": 10758180,
     "length": 8508,
     "dtype": "uint8"
    },
    "n_exits": {
-    "offset": 10749672,
+    "offset": 10766688,
     "length": 8508,
     "dtype": "uint16"
    },
    "top_poly": {
-    "offset": 10766688,
+    "offset": 10783704,
     "length": 51048,
     "dtype": "uint16"
    },
    "top_val": {
-    "offset": 10868784,
+    "offset": 10885800,
     "length": 51048,
     "dtype": "float32"
    }
@@ -223,23 +228,28 @@
     "length": 8508,
     "dtype": "uint16"
    },
-   "absorbing": {
+   "sources": {
     "offset": 7385484,
+    "length": 8508,
+    "dtype": "uint16"
+   },
+   "absorbing": {
+    "offset": 7402500,
     "length": 8508,
     "dtype": "uint8"
    },
    "n_exits": {
-    "offset": 7393992,
+    "offset": 7411008,
     "length": 8508,
     "dtype": "uint16"
    },
    "top_poly": {
-    "offset": 7411008,
+    "offset": 7428024,
     "length": 51048,
     "dtype": "uint16"
    },
    "top_val": {
-    "offset": 7513104,
+    "offset": 7530120,
     "length": 51048,
     "dtype": "float32"
    }

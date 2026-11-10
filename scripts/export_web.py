@@ -9,7 +9,8 @@ Reads data/processed through hitting_map.load and writes:
 - docs/data/trips_<s>.bin    particle trips for both networks (flow_particles.py)
 - docs/data/h_<s>.bin        each start basin's row of H_full, kept to h >= 0.1 % and stored
                              as polygon index (uint16) plus a log-scale byte; the exits and
-                             reach counts are stored exactly
+                             the reach and source counts are stored exactly. The browser
+                             builds a basin's column ("where it comes from") from these rows
 - docs/data/meta.json        where every array sits in the .bin files, plus colours and settings
 - docs/img/hero.png          the Lobith example, winter and summer, for the landing page and README
 
@@ -104,6 +105,7 @@ def _rows(H, states, n_t, ids):
     offsets = np.concatenate([[0], np.cumsum(np.bincount(row[keep], minlength=n))]).astype(np.uint32)
     reached = (poly >= 0) & (val >= hm.REACHED)
     reach = (np.bincount(row[reached], minlength=n) - 1).astype(np.uint16)       # minus the start itself
+    sources = (np.bincount(poly[reached], minlength=n) - 1).astype(np.uint16)    # the same, down a column
 
     # Inland exits: absorbing columns other than SEA, exactly, top TOP_EXITS per row.
     ex = (col >= n_t) & (col != sea_col) & (val > 0)
@@ -117,7 +119,7 @@ def _rows(H, states, n_t, ids):
     top_poly[slot], top_val[slot] = e["poly"].to_numpy(), e["val"].to_numpy()
 
     return {"offsets": offsets, "idx": poly[keep].astype(np.uint16), "q": q, "sea": sea, "reach": reach,
-            "absorbing": (pos >= n_t).astype(np.uint8), "n_exits": n_exits, "top_poly": top_poly, "top_val": top_val}
+            "sources": sources, "absorbing": (pos >= n_t).astype(np.uint8), "n_exits": n_exits, "top_poly": top_poly, "top_val": top_val}
 
 
 def hero_image(basins, flow_links, data, start, path):

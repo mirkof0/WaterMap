@@ -3,6 +3,10 @@
  * The browser version of scripts/hitting_map.py. All data comes from scripts/export_web.py:
  * each start basin's row of H_full is stored down to h >= 0.1 % as (polygon index, log byte),
  * with the reach count and the exits stored exactly.
+ *
+ * "Where it goes" colours a basin's row. "Where it comes from" colours its column: for every
+ * other basin, the chance that its water reaches the selected one. The column is built by
+ * scanning all rows for the selected basin, which takes a few milliseconds.
  */
 (() => {
   "use strict";
@@ -15,8 +19,16 @@
   const $$ = (s) => [...document.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+  const WORDING = {
+    goes: { title: "Where does the water go?", role: "Start", reach: "Reach", count: "other basins with h ≥ 1 %",
+      exits: "Where the water leaves", legend: "Probability of passing through", none: "not reached" },
+    comes: { title: "Where does the water come from?", role: "Destination", reach: "Sources",
+      count: "other basins reach it with h ≥ 1 %", exits: "Where its water then leaves",
+      legend: "Probability of reaching this basin", none: "does not reach it" },
+  };
+
   const state = {
-    season: "winter", start: -1, error: null, t: 0,
+    direction: "goes", season: "winter", start: -1, error: null, t: 0,
     layers: { basins: true, virtual: true, network: false },
     anim: { virtual: false, flow: false },
     playing: !matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -132,7 +144,7 @@
     const p = object.properties, d = ready[state.season];
     let html = `<b>Basin ${esc(p.id)}</b> · ${p.t === "c" ? "coastal" : "inland"}`;
     if (d && d.h.absorbing[p.i]) html += " · absorbing";
-    if (state.start >= 0) html += `<br>${hval[p.i] > 0 ? `h ≈ ${approx(hval[p.i])}` : "not reached (h &lt; 0.1 %)"}`;
+    if (state.start >= 0) html += `<br>${hval[p.i] > 0 ? `h ≈ ${approx(hval[p.i])}` : `${WORDING[state.direction].none} (h &lt; 0.1 %)`}`;
     return { html, style: { padding: "7px 10px", borderRadius: "8px", background: "rgba(13,19,27,.94)",
       border: "1px solid #33475b", color: "#dbe4ee", font: "12.5px/1.4 system-ui, sans-serif" } };
   }
@@ -146,15 +158,28 @@
     fill.set(baseFill);
     hval.fill(0);
     const { offsets, idx, q } = d.h;
-    for (let k = offsets[i]; k < offsets[i + 1]; k++) {
-      const j = idx[k] * 4, b = q[k] * 4;
+    const paint = (p, qk) => {
+      const j = p * 4, b = qk * 4;
       fill[j] = lut[b]; fill[j + 1] = lut[b + 1]; fill[j + 2] = lut[b + 2]; fill[j + 3] = lut[b + 3];
-      hval[idx[k]] = qToH(q[k]);
+      hval[p] = qToH(qk);
+    };
+    if (state.direction === "comes") {               // the column: every row's entry for basin i
+      for (let r = 0; r < offsets.length - 1; r++) {
+        for (let k = offsets[r]; k < offsets[r + 1]; k++) if (idx[k] === i) { paint(r, q[k]); break; }
+      }
+    } else {
+      for (let k = offsets[i]; k < offsets[i + 1]; k++) paint(idx[k], q[k]);
     }
     version++;
     renderPanel();
     render();
     writeHash();
+  }
+
+  function setDirection(dir) {
+    state.direction = dir;
+    $$("[data-direction]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.direction === dir)));
+    if (state.start >= 0) select(state.start); else { renderPanel(); writeHash(); }
   }
 
   async function setSeason(s) {
@@ -204,21 +229,23 @@
   }
 
   function renderPanel() {
-    const parts = ["<h1>Where does the water go?</h1>", `<div class="p-muted">Click a basin, or type its ID above.</div>`];
+    const w = WORDING[state.direction], comes = state.direction === "comes";
+    const parts = [`<h1>${w.title}</h1>`, `<div class="p-muted">Click a basin, or type its ID above.</div>`];
     if (state.error) parts.push(`<div class="p-error">${esc(state.error)}</div>`);
     const d = ready[state.season];
     if (state.start >= 0 && d) {
       const i = state.start, h = d.h, p = geo.features[i].properties;
-      parts.push(label("Start"), `<div class="p-big">${esc(p.id)}</div>`,
+      parts.push(label(w.role), `<div class="p-big">${esc(p.id)}</div>`,
         `<div class="p-muted">${p.t === "c" ? "Coastal" : "Inland"} basin · ${state.season}</div>`);
       if (h.absorbing[i]) parts.push(`<div class="p-muted" style="margin-top:8px">Absorbing in ${state.season}: water that reaches it stays here.</div>`);
-      parts.push(label("Reach"), `<div class="p-stat"><b>${h.reach[i].toLocaleString("en")}</b><span class="p-muted">other basins with h ≥ 1 %</span></div>`);
+      const count = comes ? h.sources[i] : h.reach[i];
+      parts.push(label(w.reach), `<div class="p-stat"><b>${count.toLocaleString("en")}</b><span class="p-muted">${w.count}</span></div>`);
       const sea = h.sea[i], inland = Math.max(0, 1 - sea);
-      parts.push(label("Where the water leaves"),
+      parts.push(label(w.exits),
         `<div class="p-muted">To the sea <b style="color:var(--text)">${pct(sea)}</b> · used inland <b style="color:var(--text)">${pct(inland)}</b></div>`,
         `<div style="height:10px"></div>`, exitsHtml(i, h));
     }
-    parts.push(label("Probability of passing through"), legendHtml());
+    parts.push(label(w.legend), legendHtml());
     $("#panel").innerHTML = parts.join("");
   }
 
@@ -237,11 +264,11 @@
 
   function readHash() {
     const p = new URLSearchParams(location.hash.slice(1));
-    return { basin: p.get("basin"), season: p.get("season") };
+    return { basin: p.get("basin"), season: p.get("season"), view: p.get("view") };
   }
 
   function writeHash() {
-    const p = new URLSearchParams({ season: state.season });
+    const p = new URLSearchParams({ view: state.direction, season: state.season });
     if (state.start >= 0) p.set("basin", ids[state.start]);
     history.replaceState(null, "", `#${p}`);
   }
@@ -253,6 +280,7 @@
   }
 
   function wire() {
+    $$("[data-direction]").forEach((b) => b.addEventListener("click", () => setDirection(b.dataset.direction)));
     $$("[data-season]").forEach((b) => b.addEventListener("click", () => setSeason(b.dataset.season)));
     const box = $("#search");
     box.addEventListener("change", () => search(box.value));
@@ -285,6 +313,8 @@
     try {
       meta = await fetchOk(DATA + "meta.json", "json");
       if (meta.seasons.includes(want.season)) state.season = want.season;
+      if (want.view in WORDING) state.direction = want.view;
+      $$("[data-direction]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.direction === state.direction)));
       $$("[data-season]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.season === state.season)));
       [geo] = await Promise.all([fetchOk(DATA + "basins.json", "json"), ensureSeason(state.season)]);
     } catch (e) { return fail(e); }
