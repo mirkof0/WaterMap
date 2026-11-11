@@ -8,7 +8,7 @@ H_full = [[H, B], [0, I]] from phase 2, one matrix per season:
    water ends there.
 2. Virtual links: the basin-to-basin links of the model (phase 2 snapping).
    Animated pale grey particles move over them with 1/k splits, as the model does.
-3. Measured water flows: the LKM24 links in their seasonal direction, for
+3. Waterways network: the LKM24 links in their seasonal direction, for
    comparison. Animated cyan particles drift downstream over these links.
 
 Both animations come from flow_particles.py, have their own switch and share
@@ -335,7 +335,7 @@ class HittingMap:
         self.show_virtual = pill("Links between basins", "wm-dot-virtual")
         # Both animations and the measured flows start off: blue lines and cyan particles blend
         # into the blue basins, so the first view shows the basins alone with their links.
-        self.show_network = pill("Measured water flows", "wm-dot-network", value=False)
+        self.show_network = pill("Waterways Network", "wm-dot-network", value=False)
         self.show_virtual_particles = switch("wm-on-virtual", False)
         self.show_particles = switch("wm-on-flow", False)
         for box in (self.show_basins, self.show_virtual, self.show_virtual_particles, self.show_network,
@@ -490,4 +490,4 @@ class HittingMap:
                 + swatch(f"height:10px;border-radius:2px;background:{rgba(BASIN_FILL)};border:1px solid {RULE}",
                          f"below {_tick(H_MIN)} or not reached")
                 + swatch(f"height:2px;background:{rgba(VIRTUAL[:3] + [160])}", "Links between basins (virtual links)")
-                + swatch(f"height:2px;background:{rgba(NETWORK[:3] + [200])}", "Measured water flows"))
+                + swatch(f"height:2px;background:{rgba(NETWORK[:3] + [200])}", "Waterways Network"))

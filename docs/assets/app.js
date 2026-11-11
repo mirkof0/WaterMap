@@ -225,7 +225,7 @@
     return `<div class="p-ramp"></div><div class="p-ticks"><span>0.1 %</span><span>1 %</span><span>10 %</span><span>100 %</span></div>` +
       key("height:10px;border-radius:2px;background:rgba(17,30,46,.67);border:1px solid var(--line)", "below 0.1 % or not reached") +
       key("height:2px;background:rgba(205,215,230,.63)", "Links between basins (virtual links)") +
-      key("height:2px;background:rgba(70,140,220,.78)", "Measured water flows");
+      key("height:2px;background:rgba(70,140,220,.78)", "Waterways Network");
   }
 
   function renderPanel() {

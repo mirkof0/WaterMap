@@ -23,16 +23,21 @@
     </nav>
   </header>
 
+  <h3 id="skilltitle" class="skills-title">Skills</h3>
+  <dl class="skills" aria-label="Skills used in this project">
+    <div><dt>Math</dt><dd><span class="chip">Markov Chains</span><span class="chip">Linear Algebra</span></dd></div>
+    <div><dt>Modelling</dt><dd><span class="chip">Network modelling</span><span class="chip">Geospatial analysis</span><span class="chip">Time-series cleaning</span><span class="chip">Seasonal scenarios</span></dd></div>
+    <div><dt>Coding</dt><dd><span class="chip">Python</span><span class="chip">pandas</span><span class="chip">NumPy</span><span class="chip">GeoPandas</span><span class="chip">Shapely</span><span class="chip">SciPy sparse</span><span class="chip">lonboard</span><span class="chip">deck.gl</span></dd></div>
+  </dl>
   <main id="top">
     <section class="hero" aria-labelledby="title">
-      <div class="eyebrow">Portfolio project · Hydrology × Markov chains</div>
       <h1 id="title">Where does the <span>water</span> go?</h1>
       <p class="lead">
         This map shows how the water in the Netherlands is connected. Due to the topology of the Dutch network, some basins are
         more closely linked than others. After you pick a starting point, the color of each basin shows how likely a particle is to 
         pass through it from the starting point. This can help, for example, to estimate how a contaminant spreads, where it is carried,
         and whether it ends up in the sea or remains inland. The season decides which waterways are in use and which way they flow.
-        We defined summer as April to September and winter as October to March.
+        I defined summer as April to September and winter as October to March.
         </p>
       <div class="actions">
         <a class="btn btn-primary" href="dashboard.html">Open the interactive map →</a>
@@ -73,13 +78,13 @@
           <div class="num">03</div>
           <h3>Absorbing states</h3>
           <p>The walk ends in an absorbing state: the North Sea, reached from 362 coastal basins, or an inland basin
-            without outflow, where the water is used. We calculated of 20 such basins in winter and 457 in summer.</p>
+            without outflow, where the water is used. I calculated 20 such basins in winter and 457 in summer.</p>
         </article>
         <article class="card">
           <div class="num">04</div>
           <h3>Hitting probability</h3>
           <p>For any two basins, the hitting probability <var>h</var> is the chance that water released in the first
-            ever passes through the second. At 100&nbsp;% all of it does; at 0&nbsp;% it can never get there.</p>
+            ever passes through the second.</p>
         </article>
       </div>
 
@@ -156,7 +161,7 @@
             splits, exactly as the Markov chain moves water.</p>
         </li>
         <li>
-          <h3><span class="dot" style="background: var(--blue)"></span>Measured water flows</h3>
+          <h3><span class="dot" style="background: var(--blue)"></span>Waterways Network</h3>
           <p>The original LKM24 links in their seasonal direction, for comparison. Animated cyan particles drift
             downstream over them.</p>
         </li>
@@ -174,23 +179,17 @@
       <div class="steps">
         <div class="step">
           <h3>1 · Dataset</h3>
-          <p>The LKM24 network with its drainage and supply directions per season, and Rijkswaterstaat discharge
-            series cleaned to 1989–2024 seasonal means on 135 link-seasons.</p>
+          <p>The LKM24 network with its drainage and supply directions per season.</p>
         </div>
         <div class="step">
           <h3>2 · Model</h3>
-          <p>Links snapped to basin centroids, a transition matrix with 1/k splits, a virtual sea state, and a sparse
-            LU factorization that solves the chain exactly for the hitting and absorption probabilities.</p>
+          <p>Links are snapped to basin centroids; for each split the transition probabilities are set to 1/k, with k being the number of links to other basins;
+            a virtual sea state is added as an absorbing state.</p>
         </div>
         <div class="step">
           <h3>3 · Maps</h3>
-          <p>A lonboard dashboard in Jupyter, and this static deck.gl version. It keeps every
-            probability of at least 0.1 %, about 6 million values in 31 MB.</p>
+          <p>A lonboard dashboard in Jupyter, and this static deck.gl version.</p>
         </div>
-      </div>
-      <div class="chips" aria-label="Tools">
-        <span class="chip">Python</span><span class="chip">GeoPandas</span><span class="chip">Shapely</span>
-        <span class="chip">SciPy sparse</span><span class="chip">lonboard</span><span class="chip">deck.gl</span>
       </div>
     </section>
 
