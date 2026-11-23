@@ -10,8 +10,10 @@
 <meta property="og:image" content="img/hero.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232672cc'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/site.css">
+<script src="assets/wayglim.js" defer></script>
 </head>
 <body>
+<div class="page-bg" aria-hidden="true"><div data-wayglim="wl-zoqogd"></div></div>
 <div class="wrap">
   <header class="site-header">
     <a class="brand" href="#top"><span class="brand-mark"></span>Water Map of the Netherlands</a>
@@ -25,7 +27,7 @@
 
   <h3 id="skilltitle" class="skills-title">Skills</h3>
   <dl class="skills" aria-label="Skills used in this project">
-    <div><dt>Math</dt><dd><span class="chip">Markov Chains</span><span class="chip">Linear Algebra</span></dd></div>
+    <div><dt>Math</dt><dd><span class="chip">Markov chains</span><span class="chip">Linear algebra</span></dd></div>
     <div><dt>Modelling</dt><dd><span class="chip">Network modelling</span><span class="chip">Geospatial analysis</span><span class="chip">Time-series cleaning</span><span class="chip">Seasonal scenarios</span></dd></div>
     <div><dt>Coding</dt><dd><span class="chip">Python</span><span class="chip">pandas</span><span class="chip">NumPy</span><span class="chip">GeoPandas</span><span class="chip">Shapely</span><span class="chip">SciPy sparse</span><span class="chip">lonboard</span><span class="chip">deck.gl</span></dd></div>
   </dl>
@@ -33,11 +35,11 @@
     <section class="hero" aria-labelledby="title">
       <h1 id="title">Where does the <span>water</span> go?</h1>
       <p class="lead">
-        This map shows how the water in the Netherlands is connected. Due to the topology of the Dutch network, some basins are
-        more closely linked than others. After you pick a starting point, the color of each basin shows how likely a particle is to 
-        pass through it from the starting point. This can help, for example, to estimate how a contaminant spreads, where it is carried,
-        and whether it ends up in the sea or remains inland. The season decides which waterways are in use and which way they flow.
-        I defined summer as April to September and winter as October to March.
+        This map shows how the water basins of the Netherlands are connected. Because of the layout of the Dutch network, some
+        basins are much more closely linked than others. After you pick a starting basin, the color of every other basin shows
+        how likely a particle released there is to pass through it. This can help, for example, to estimate how a contaminant
+        spreads and whether it ends up in the sea or stays inland. Which waterways are in use, and which way they flow, depends
+        on the season. I defined summer as April to September and winter as October to March.
         </p>
       <div class="actions">
         <a class="btn btn-primary" href="dashboard.html">Open the interactive map →</a>
@@ -59,26 +61,27 @@
     <section id="model" aria-labelledby="model-title">
       <h2 id="model-title">What the model represents</h2>
       <p class="section-lead">The surface water of the Netherlands is a dense, managed network of rivers, canals,
-        ditches, pumps and weirs. The model follows one parcel of water through that network as a random walk, and 
-        reports the probability of the particle to pass through each basin.</p>
+        ditches, pumps and weirs. The model follows one particle of water through that network as a random walk, and
+        gives for each basin the probability that the particle passes through it.</p>
       <div class="cards">
         <article class="card">
           <div class="num">01</div>
           <h3>A network of basins</h3>
           <p>The country is split into 8,508 drainage basins from the national KRW-Verkenner schematisation (LKM24).
-            About 12,000 directed links connect them in winter and 13,000 in summer, when some supply links run backwards.</p>
+            The waterways connecting the basins have been compacted, so that 2 basins are linked if there is at least one waterway
+            connecting them.</p>
         </article>
         <article class="card">
           <div class="num">02</div>
           <h3>Water as a random walk</h3>
-          <p>A parcel of water in a basin leaves along one of its <var>k</var> outgoing links, each with probability
-            <var>1/k</var>. Where it goes next depends only on its current position. This is known as a Markov Chain model.</p>
+          <p>A particle of water in a basin leaves along one of its <var>k</var> outgoing links, each with probability
+            <var>1/k</var>. Where it goes next depends only on where it is now. This is known as a Markov chain.</p>
         </article>
         <article class="card">
           <div class="num">03</div>
           <h3>Absorbing states</h3>
           <p>The walk ends in an absorbing state: the North Sea, reached from 362 coastal basins, or an inland basin
-            without outflow, where the water is used. I calculated 20 such basins in winter and 457 in summer.</p>
+            without outflow, where the water is used. I found 20 such basins in winter and 457 in summer.</p>
         </article>
         <article class="card">
           <div class="num">04</div>
@@ -124,20 +127,20 @@
             <text x="843" y="190" font-size="14" fill="#dbe4ee" font-weight="600">Used inland · B = 1/3</text>
           </g>
         </svg>
-        <figcaption>A toy example. Each basin's color on the map is its <var>h</var>: the share of the start's water that
-          passes through it. The side panel lists <var>B</var>: where the water leaves the system.</figcaption>
+        <figcaption>A toy example. On the map, each basin is colored by its <var>h</var>, the share of the start's water
+          that passes through it. The side panel lists <var>B</var>, the share that leaves the system through each exit.</figcaption>
       </figure>
 
       <div class="directions">
         <div>
           <h3>Where does the water go?</h3>
-          <p>Start from one basin and follow its water downstream. Every other basin gets the chance that this water
-            passes through it, and the model also says where the water finally leaves the system.</p>
+          <p>Start from one basin and follow its water downstream. Every other basin is colored by the chance that this
+            water passes through it, and the side panel shows where the water finally leaves the system.</p>
         </div>
         <div>
           <h3>Where does the water come from?</h3>
-          <p>Turn the question around: pick a destination and ask, for every other basin, how likely its water is to
-            reach it. In the interactive map you can decide to plot either the direct flow or the backward flow.</p>
+          <p>The interactive map can also show where a basin's water comes from. 
+            Select a basin, and the map shows how likely the water of every other basin is to reach it.</p>
         </div>
       </div>
     </section>
@@ -152,12 +155,12 @@
           <h3>Basins</h3>
           <div class="swatch-ramp" aria-hidden="true"></div>
           <div class="ramp-ticks" aria-hidden="true"><span>0.1 %</span><span>1 %</span><span>10 %</span><span>100 %</span></div>
-          <p>Colored by <var>h</var> on a log scale. Dark basins are not reached, or below 0.1 %. Basins where water
+          <p>Colored by <var>h</var> on a log scale. Dark basins are not reached or fall below 0.1 %. Basins where water
             is used show the share that ends there. Hover over a basin to read its value.</p>
         </li>
         <li>
           <h3><span class="dot" style="background: var(--virtual)"></span>Links between basins</h3>
-          <p>The virtual links of the model, centroid to centroid. Animated, pale grey particles walk them with 1/k
+          <p>The virtual links of the model, centroid to centroid. Animated pale grey particles walk them with 1/k
             splits, exactly as the Markov chain moves water.</p>
         </li>
         <li>
@@ -175,7 +178,7 @@
 
     <section id="built" aria-labelledby="built-title">
       <h2 id="built-title">How it's built</h2>
-      <p class="section-lead">Three steps, all in Python and rebuildable from the raw downloads.</p>
+      <p class="section-lead">Three steps, all rebuildable from the raw downloads.</p>
       <div class="steps">
         <div class="step">
           <h3>1 · Dataset</h3>
@@ -183,8 +186,8 @@
         </div>
         <div class="step">
           <h3>2 · Model</h3>
-          <p>Links are snapped to basin centroids; for each split the transition probabilities are set to 1/k, with k being the number of links to other basins;
-            a virtual sea state is added as an absorbing state.</p>
+          <p>Links are snapped to basin centroids. At each split, every outgoing link gets probability 1/k, where k is the
+            number of links to other basins. A virtual sea state is added as an absorbing state.</p>
         </div>
         <div class="step">
           <h3>3 · Maps</h3>
@@ -196,9 +199,9 @@
     <section aria-labelledby="limits-title">
       <h2 id="limits-title">Modeling decisions and limitations</h2>
       <ul class="limits">
-        <li>Every basin splits its water equally over its links. Measured discharges are not enough to precisely define most splits.</li>
-        <li>Links are connections between node centers, not the real waterways. They show which water basins are directly connected</li>
-        <li>Water arriving from abroad is not tracked, only dutch water basins are shown.</li>
+        <li>Every basin splits its water equally over its links. Measured discharges exist for too few links to set most splits.</li>
+        <li>Links are connections between node centers, not the real waterways. They show which basins are directly connected.</li>
+        <li>Water arriving from abroad is not tracked, so the map shows only Dutch basins.</li>
         <li>Each season is a steady state with perfect mixing, and the model has not been validated against measurements.</li>
       </ul>
     </section>

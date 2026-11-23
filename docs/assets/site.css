@@ -42,6 +42,10 @@ var { font-family: var(--mono); font-style: normal; font-size: .92em; color: var
 
 /* ---------------------------------------------------------------- landing page */
 
+/* The animated Wayglim background (assets/wayglim.js), fixed behind the whole landing page. */
+.page-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .2; }
+.page-bg [data-wayglim] { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: rgb(3, 4, 12); }
+
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 .site-header { display: flex; align-items: center; justify-content: space-between; height: 64px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 650; text-decoration: none; }
