@@ -1,4 +1,4 @@
-/* Wayglim background for the index page, copied from wayglim-background.html.
+/* Wayglim background for the index page, copied from the Wayglim studio's HTML export.
  * Part 1 is the engine, part 2 mounts it on the [data-wayglim] element in index.html.
  * One colour differs from the original export: the green (0.18, 0.90, 0.65) is now light blue #7cc0ff.
  * Includes Paper Shaders (https://shaders.paper.design), Copyright 2026 Paper, Apache License 2.0. */
