@@ -50,6 +50,12 @@ var { font-family: var(--mono); font-style: normal; font-size: .92em; color: var
 .site-header { display: flex; align-items: center; justify-content: space-between; height: 64px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 650; text-decoration: none; }
 .brand:hover { color: var(--text); }
+/* The GitHub mark before the name: muted like the menu, bright blue on hover */
+.brand-row { display: flex; align-items: center; gap: 14px; }
+.git-mark { display: grid; place-items: center; color: var(--muted); border-radius: 50%; transition: color .2s; }
+.git-mark svg { width: 20px; height: 20px; fill: currentColor; }
+.git-mark:hover { color: var(--accent-bright); }
+.git-mark:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 3px; }
 .brand-mark { width: 22px; height: 22px; border-radius: 6px;
   background: linear-gradient(135deg, var(--accent) 0%, var(--accent-bright) 55%, var(--cyan) 100%); }
 .site-header nav { display: flex; gap: 22px; font-size: 14px; }
