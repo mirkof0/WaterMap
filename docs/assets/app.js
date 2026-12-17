@@ -20,9 +20,9 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
   const WORDING = {
-    goes: { title: "Where does the water go?", role: "Start", reach: "Reach", count: "other basins with h ≥ 1 %",
+    goes: { title: "Downstream", role: "Start", reach: "Reach", count: "other basins with h ≥ 1 %",
       exits: "Where the water leaves", legend: "Probability of passing through", none: "not reached" },
-    comes: { title: "Where does the water come from?", role: "Destination", reach: "Sources",
+    comes: { title: "Upstream", role: "Destination", reach: "Sources",
       count: "other basins reach it with h ≥ 1 %", exits: "Where its water then leaves",
       legend: "Probability of reaching this basin", none: "does not reach it" },
   };
@@ -225,7 +225,7 @@
     return `<div class="p-ramp"></div><div class="p-ticks"><span>0.1 %</span><span>1 %</span><span>10 %</span><span>100 %</span></div>` +
       key("height:10px;border-radius:2px;background:rgba(17,30,46,.67);border:1px solid var(--line)", "below 0.1 % or not reached") +
       key("height:2px;background:rgba(205,215,230,.63)", "Links between basins (virtual links)") +
-      key("height:2px;background:rgba(70,140,220,.78)", "Waterways Network");
+      key("height:2px;background:rgba(70,140,220,.78)", "Waterways network");
   }
 
   function renderPanel() {

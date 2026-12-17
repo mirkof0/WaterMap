@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Water Map of the Netherlands</title>
-<meta name="description" content="Where does the water go? An absorbing Markov chain on 8,508 Dutch drainage basins, mapped per season, with an interactive map.">
-<meta property="og:title" content="Where does the water go? · Water Map of the Netherlands">
+<meta name="description" content="An absorbing Markov chain on 8,508 Dutch drainage basins, mapped per season, with an interactive map.">
+<meta property="og:title" content="Where the water goes · Water Map of the Netherlands">
 <meta property="og:description" content="An absorbing Markov chain on 8,508 Dutch drainage basins: pick a basin and see where its water travels, in winter and summer.">
 <meta property="og:image" content="img/hero.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232672cc'/%3E%3C/svg%3E">
@@ -18,7 +18,7 @@
   <header class="site-header">
     <div class="brand-row">
       <a class="git-mark" href="https://github.com/mirkof0/WaterMap" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="Source code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
-      <a class="brand" href="#top"><span class="brand-mark"></span>Water Map of the Netherlands</a>
+      <a class="brand" href="#top"><span class="brand-mark"></span>WATERMAP</a>
     </div>
     <nav aria-label="Sections">
       <a href="#model">The model</a>
@@ -30,22 +30,18 @@
   <h3 id="skilltitle" class="skills-title">Skills</h3>
   <dl class="skills" aria-label="Skills used in this project">
     <div><dt>Math</dt><dd><span class="chip">Markov chains</span><span class="chip">Linear algebra</span></dd></div>
-    <div><dt>Modelling</dt><dd><span class="chip">Network modelling</span><span class="chip">Geospatial analysis</span><span class="chip">Time-series cleaning</span><span class="chip">Seasonal scenarios</span></dd></div>
+    <div><dt>Modeling</dt><dd><span class="chip">Network modeling</span><span class="chip">Geospatial analysis</span><span class="chip">Time-series cleaning</span><span class="chip">Seasonal scenarios</span></dd></div>
     <div><dt>Coding</dt><dd><span class="chip">Python</span><span class="chip">pandas</span><span class="chip">NumPy</span><span class="chip">GeoPandas</span><span class="chip">Shapely</span><span class="chip">SciPy sparse</span><span class="chip">lonboard</span><span class="chip">deck.gl</span></dd></div>
+    <div><dt>Communication</dt><dd><span class="chip">Data visualization</span><span class="chip">Interactive dashboard</span></dd></div>
   </dl>
   <main id="top">
     <section class="hero" aria-labelledby="title">
-      <h1 id="title">Where does the <span>water</span> go?</h1>
+      <h1 id="title">Where <span>water</span> flows</h1>
       <p class="lead">
-        This map shows how the water basins of the Netherlands are connected. Because of the layout of the Dutch network, some
-        basins are much more closely linked than others. After you pick a starting basin, the color of every other basin shows
-        how likely a particle released there is to pass through it. This can help, for example, to estimate how a contaminant
-        spreads and whether it ends up in the sea or stays inland. Which waterways are in use, and which way they flow, depends
-        on the season. I defined summer as April to September and winter as October to March.
+        This project maps how surface water moves across drainage basins in the Netherlands, split into summer and winter regimes as flow management shifts seasonally. Using an absorbing Markov chain, it models water parcels moving along linked basins until they either reach the sea or are consumed inland, giving a quick way to explore connectivity and potential spread from a starting point. Because full discharge measurements weren't available across the network, the model uses equal split probabilities across links to keep the framework clean and interpretable. Explore the interactive map to test basins by season, or check GitHub for the code and data pipeline.
         </p>
       <div class="actions">
         <a class="btn btn-primary" href="dashboard.html">Open the interactive map →</a>
-        <a class="btn" href="#model">What the model represents</a>
       </div>
 
       <figure class="figure">
@@ -54,14 +50,14 @@
                alt="Two maps of the Netherlands. Winter: basins along the rivers, Holland and the northern provinces light up blue down to the coast. Summer: only basins along the Rhine branches and around the IJsselmeer light up.">
         </a>
         <figcaption>
-          <div><b>Example.</b> Water entering at Lobith, where the Rhine crosses the border.
+          <div><b>Example.</b> Water entering at Lobith, where the Rhine crosses the border. In winter it reaches the coast through Holland and the northern provinces. In summer it stays along the Rhine branches and around the IJsselmeer.
            </div>
         </figcaption>
       </figure>
     </section>
 
     <section id="model" aria-labelledby="model-title">
-      <h2 id="model-title">What the model represents</h2>
+      <h2 id="model-title">Model description</h2>
       <p class="section-lead">The surface water of the Netherlands is a dense, managed network of rivers, canals,
         ditches, pumps and weirs. The model follows one particle of water through that network as a random walk, and
         gives for each basin the probability that the particle passes through it.</p>
@@ -69,15 +65,14 @@
         <article class="card">
           <div class="num">01</div>
           <h3>A network of basins</h3>
-          <p>The country is split into 8,508 drainage basins from the national KRW-Verkenner schematisation (LKM24).
-            The waterways connecting the basins have been compacted, so that 2 basins are linked if there is at least one waterway
-            connecting them.</p>
+          <p>The country is split into 8,508 drainage basins from the national KRW-Verkenner schematization (LKM24).
+            I merged parallel waterways into single links, so two basins are linked when at least one waterway connects them.</p>
         </article>
         <article class="card">
           <div class="num">02</div>
           <h3>Water as a random walk</h3>
-          <p>A particle of water in a basin leaves along one of its <var>k</var> outgoing links, each with probability
-            <var>1/k</var>. Where it goes next depends only on where it is now. This is known as a Markov chain.</p>
+          <p>Assuming perfect mixing inside a basin, a water particle leaves along one of the <var>k</var> outgoing links of the basin, each with probability
+            <var>1/k</var>. Each movement of the particle depends only on its current position. This is known as a Markov chain process.</p>
         </article>
         <article class="card">
           <div class="num">03</div>
@@ -87,9 +82,9 @@
         </article>
         <article class="card">
           <div class="num">04</div>
-          <h3>Hitting probability</h3>
+          <h3>Hitting probability (<var>h</var>)</h3>
           <p>For any two basins, the hitting probability <var>h</var> is the chance that water released in the first
-            ever passes through the second.</p>
+            ever passes through the second. <var>B</var> is the chance that the water leaves the system through a given exit: the sea, or an inland basin where the water is used.</p>
         </article>
       </div>
 
@@ -124,9 +119,9 @@
             <circle cx="336" cy="185" r="30" fill="#68aafe"/><text x="336" y="189" font-size="13" fill="#0b1f33" font-weight="600">h = 1/3</text>
             <circle cx="556" cy="45" r="30" fill="#9dc7fe"/><text x="556" y="49" font-size="13" fill="#0b1f33" font-weight="600">h = 2/3</text>
             <rect x="748" y="20" width="190" height="50" rx="10" fill="#141d27" stroke="#4f9be6"/>
-            <text x="843" y="50" font-size="14" fill="#dbe4ee" font-weight="600">Sea · B = 2/3</text>
+            <text x="843" y="50" font-size="14" fill="#dbe4ee" font-weight="600">Sea  (B = 2/3)</text>
             <rect x="748" y="160" width="190" height="50" rx="10" fill="#141d27" stroke="#cdd7e6"/>
-            <text x="843" y="190" font-size="14" fill="#dbe4ee" font-weight="600">Used inland · B = 1/3</text>
+            <text x="843" y="190" font-size="14" fill="#dbe4ee" font-weight="600">Used inland (B = 1/3)</text>
           </g>
         </svg>
         <figcaption>A toy example. On the map, each basin is colored by its <var>h</var>, the share of the start's water
@@ -135,12 +130,12 @@
 
       <div class="directions">
         <div>
-          <h3>Where does the water go?</h3>
+          <h3>Downstream from a basin</h3>
           <p>Start from one basin and follow its water downstream. Every other basin is colored by the chance that this
             water passes through it, and the side panel shows where the water finally leaves the system.</p>
         </div>
         <div>
-          <h3>Where does the water come from?</h3>
+          <h3>Upstream of a basin</h3>
           <p>The interactive map can also show where a basin's water comes from. 
             Select a basin, and the map shows how likely the water of every other basin is to reach it.</p>
         </div>
@@ -149,9 +144,8 @@
 
     <section id="read" aria-labelledby="read-title">
       <h2 id="read-title">Reading the map</h2>
-      <p class="section-lead">Click a basin, or type its ID, to make it the start. Every other basin is then colored by
-        how likely the start's water is to pass through it. Switch between winter and summer to see the network change.
-        Each layer can be turned on and off, and both kinds of link can be animated.</p>
+      <p class="section-lead">Click a basin, or type its ID, to select it. In <b>Downstream</b>, every other basin is colored by how likely the selected basin's water is to pass through it. In <b>Upstream</b>, every other basin is colored by how likely its own water is to reach the selected basin. Switch between winter and summer to see the network change.
+      Each layer can be turned on and off, and both kinds of link can be animated.</p>
       <ul class="legend-list">
         <li>
           <h3>Basins</h3>
@@ -162,11 +156,11 @@
         </li>
         <li>
           <h3><span class="dot" style="background: var(--virtual)"></span>Links between basins</h3>
-          <p>The virtual links of the model, centroid to centroid. Animated pale grey particles walk them with 1/k
+          <p>The virtual links of the model, centroid to centroid. Animated pale gray particles walk them with 1/k
             splits, exactly as the Markov chain moves water.</p>
         </li>
         <li>
-          <h3><span class="dot" style="background: var(--blue)"></span>Waterways Network</h3>
+          <h3><span class="dot" style="background: var(--blue)"></span>Waterways network</h3>
           <p>The original LKM24 links in their seasonal direction, for comparison. Animated cyan particles drift
             downstream over them.</p>
         </li>
@@ -179,21 +173,19 @@
     </section>
 
     <section id="built" aria-labelledby="built-title">
-      <h2 id="built-title">How it's built</h2>
-      <p class="section-lead">Three steps, all rebuildable from the raw downloads.</p>
+      <h2 id="built-title">Code</h2>
       <div class="steps">
         <div class="step">
-          <h3>1 · Dataset</h3>
-          <p>The LKM24 network with its drainage and supply directions per season.</p>
+          <h3>1. Datasets</h3>
+          <p>The raw LKM24 and Rijkswaterstaat downloads and the processed model files are not in the repo. The virtual links I derived from those are available, together with the values for the transition matrix.</p>
         </div>
         <div class="step">
-          <h3>2 · Model</h3>
-          <p>Links are snapped to basin centroids. At each split, every outgoing link gets probability 1/k, where k is the
-            number of links to other basins. A virtual sea state is added as an absorbing state.</p>
+          <h3>2. Model</h3>
+          <p>The Markov chain is built and solved in a Jupyter notebook. The dataset build and the web export run as Python scripts, and the dashboard code is a module the visualization notebook imports.</p>
         </div>
         <div class="step">
-          <h3>3 · Maps</h3>
-          <p>A lonboard dashboard in Jupyter, and this static deck.gl version.</p>
+          <h3>3. Maps</h3>
+          <p>Available both as a lonboard dashboard in the Jupyter notebook, or as a static deck.gl version</p>
         </div>
       </div>
     </section>
@@ -202,9 +194,8 @@
       <h2 id="limits-title">Modeling decisions and limitations</h2>
       <ul class="limits">
         <li>Every basin splits its water equally over its links. Measured discharges exist for too few links to set most splits.</li>
-        <li>Links are connections between node centers, not the real waterways. They show which basins are directly connected.</li>
-        <li>Water arriving from abroad is not tracked, so the map shows only Dutch basins.</li>
-        <li>Each season is a steady state with perfect mixing, and the model has not been validated against measurements.</li>
+        <li>Links are connections between node centers, not the real waterways. They show which basins are directly connected through at least a real waterway.</li>
+        <li>Each season is a steady state with perfect mixing inside each basin, and the model has not been validated against measurements.</li>
       </ul>
     </section>
 
@@ -216,7 +207,7 @@
   </main>
 
   <footer class="site-footer">
-    <p>Data: KRW-Verkenner national schematisation LKM24 · Rijkswaterstaat discharge · Natural Earth.
+    <p>Data: KRW-Verkenner national schematization LKM24 · Rijkswaterstaat discharge · Natural Earth.
       Basemap © CARTO, © OpenStreetMap contributors.</p>
     <p>A personal portfolio project.</p>
   </footer>

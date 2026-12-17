@@ -64,7 +64,7 @@ var { font-family: var(--mono); font-style: normal; font-size: .92em; color: var
 
 .hero { padding: 36px 0 28px; }
 .skills { display: grid; gap: 10px; max-width: 900px; margin: 0 0 28px; }
-.skills > div { display: grid; grid-template-columns: 96px 1fr; align-items: start; gap: 12px; }
+.skills > div { display: grid; grid-template-columns: 128px 1fr; align-items: start; gap: 12px; }
 .skills dt { padding-top: 7px; color: var(--accent-bright); font: 600 12px/1 var(--font); letter-spacing: .09em;
   text-transform: uppercase; }
 .skills dd { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
